@@ -1,0 +1,22 @@
+# Team and ground names for The Hundred, in the same form as the repo's aliases.toml.
+# 2026: three sides renamed after the franchise sales.
+
+[teams]
+"Birmingham Phoenix" = []
+"London Spirit" = []
+"MI London" = ["Oval Invincibles"]
+"Manchester Super Giants" = ["Manchester Originals"]
+"Southern Brave" = []
+"Sunrisers Leeds" = ["Northern Superchargers"]
+"Trent Rockets" = []
+"Welsh Fire" = []
+
+[venues]
+"Edgbaston" = []
+"Headingley" = []
+"Lord's" = []
+"Old Trafford" = []
+"Sophia Gardens, Cardiff" = []
+"The Oval" = []
+"The Rose Bowl, Southampton" = []
+"Trent Bridge" = []

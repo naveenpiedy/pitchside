@@ -41,4 +41,5 @@ packages = ["src/pitchside"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # the top-level hundred/ package
 markers = ["integration: needs downloaded Cricsheet data"]
