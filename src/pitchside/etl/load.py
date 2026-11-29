@@ -90,9 +90,12 @@ def load_matches(
 
     for match_id, data, name in matches:
         info = data["info"]
-        if filter_event and info.get("event", {}).get("name") != tournament.event:
+        # An empty event (T20Is: one name per series) leaves the pick to team_type. The shared
+        # zips carry women's matches too, and every tracked competition is a men's one.
+        if filter_event and (info.get("gender", "male") != "male" or
+                             (tournament.event and info.get("event", {}).get("name") != tournament.event)):
             continue
-        if info.get("match_type") not in allowed_types:
+        if info.get("match_type") not in allowed_types or                 (tournament.team_type and info.get("team_type") != tournament.team_type):
             skipped += 1
             continue
         revision = int(data.get("meta", {}).get("revision", 1))
@@ -115,7 +118,7 @@ def load_matches(
             for table in CORE_TABLES:
                 _insert(con, table, getattr(batch, table))
             _upsert_players(con, batch.players)
-            derive.refresh(con, tournament.rule_eras)
+            derive.refresh(con, tournament.rule_eras, tournament.season_year)
             version = _bump_version(con)
             con.execute("INSERT OR REPLACE INTO meta VALUES ('last_load', ?)", [datetime.now().isoformat(timespec="seconds")])
             con.execute(
@@ -146,7 +149,7 @@ def rebuild(con: duckdb.DuckDBPyConnection, tournament: Tournament) -> int:
     results are invalidated."""
     con.execute("BEGIN TRANSACTION")
     try:
-        derive.refresh(con, tournament.rule_eras)
+        derive.refresh(con, tournament.rule_eras, tournament.season_year)
         version = _bump_version(con)
         con.execute("INSERT INTO ingest_log VALUES (?, ?, 0, 0, ?)", [datetime.now(), "rebuild", version])
         con.execute("COMMIT")

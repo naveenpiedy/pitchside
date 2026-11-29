@@ -42,7 +42,7 @@ On Windows, set `PYTHONIOENCODING=utf-8` when printing DuckDB tables (player nam
 - `aliases.toml` — canonical team (franchise, current name) and venue (one per ground) names, plus team codes. The engine builds `team_alias` / `venue_alias` temp tables from it. `v_team` (team facts, each ball once per side) and `v_results` (one row per match per team; `innings_no` = 1 if that team batted first) sit beside v_bat / v_bowl. Roles `team_batting` / `team_bowling` in `aggregate` read v_team.
 - `src/pitchside/stats/teams.py` — team profile, head-to-head, venue profile, team ranking. Results tables only take match-level filters (`MATCH_FILTERS`); other filters are reported in the table notes, never silently dropped.
 - `src/pitchside/stats/players.py` — profile, splits, leaderboard, compare; each wrapped in `cache.cached`. Analyses return `Table` (`stats/table.py`) so the same functions back the CLI and the MCP tools.
-- `tournaments.toml` — tracked competitions; one DuckDB file per key (`db/<key>.duckdb`).
+- `tournaments.toml` — tracked competitions; one DuckDB file per key (`db/<key>.duckdb`). `event = ""` plus `team_type = "international"` picks T20Is (one event name per series); `season_year` = first / last / calendar sets how a season label becomes a year (SA20 uses `last`: its 2025/26 season started in December).
 - `docs/METHODS.md` — every formula with worked examples. Update it when a metric, baseline, prior or model changes.
 
 ## Conventions

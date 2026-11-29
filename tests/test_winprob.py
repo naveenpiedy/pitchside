@@ -120,7 +120,7 @@ def test_ipl_winprob_calibrated_and_consistent():
             JOIN ipl.innings i ON i.match_id = s.match_id AND i.innings_no = 2
             WHERE w.innings_no = 2""").fetchone()
         assert abs(pred - actual) < 0.15, (pred, actual)
-        assert "AB de Villiers" in tools.mvp(top=5)
+        assert "AB de Villiers" in tools.mvp(top=5, competitions=["ipl"])
 
 
 def test_leverage_on_tiny_match(mini_engine):

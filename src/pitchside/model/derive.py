@@ -15,11 +15,15 @@ from pitchside.model.runs_added import build_runs_added
 from pitchside.model.shrinkage import build_priors
 from pitchside.model.winprob import build_winprob
 
-SEASON_YEAR = """
-UPDATE matches AS m SET season_year = s.y
-FROM (SELECT season, min(year(match_date)) AS y FROM matches GROUP BY season) AS s
-WHERE m.season = s.season
-"""
+SEASON_YEAR = {
+    "first": """UPDATE matches AS m SET season_year = s.y
+                FROM (SELECT season, min(year(match_date)) AS y FROM matches GROUP BY season) AS s
+                WHERE m.season = s.season""",
+    "last": """UPDATE matches AS m SET season_year = s.y
+               FROM (SELECT season, max(year(match_date)) AS y FROM matches GROUP BY season) AS s
+               WHERE m.season = s.season""",
+    "calendar": "UPDATE matches SET season_year = year(match_date)",
+}
 
 # One row per batter per innings, including batters who never faced a ball.
 BATTING_INNINGS = """
@@ -155,10 +159,12 @@ FROM bowling_innings
 GROUP BY ALL
 """
 
-STEPS = [SEASON_YEAR, BATTING_INNINGS, BOWLING_INNINGS, SEASON_BATTING, SEASON_BOWLING]
+STEPS = [BATTING_INNINGS, BOWLING_INNINGS, SEASON_BATTING, SEASON_BOWLING]
 
 
-def refresh(con: duckdb.DuckDBPyConnection, rule_eras: tuple[int, ...] = ()) -> None:
+def refresh(con: duckdb.DuckDBPyConnection, rule_eras: tuple[int, ...] = (),
+            season_year: str = "first") -> None:
+    con.execute(SEASON_YEAR[season_year])
     for sql in STEPS:
         con.execute(sql)
     venues = load_aliases()["venues"]
