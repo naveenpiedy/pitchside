@@ -21,3 +21,34 @@ event = "Big Bash League"
 format = "T20"
 status = "ongoing"
 rule_eras = [2020]  # Power Surge, X-Factor sub, Bash Boost (BBL|10)
+
+[sa20]
+name = "SA20"
+cricsheet = "sat_male"
+event = "SA20"
+format = "T20"
+status = "ongoing"
+season_year = "last"  # 2022/23-2024/25 ran Jan-Feb; 2025/26 started 26 Dec 2025
+
+[cpl]
+name = "Caribbean Premier League"
+cricsheet = "cpl_male"
+event = "Caribbean Premier League"
+format = "T20"
+status = "ongoing"
+
+[mlc]
+name = "Major League Cricket"
+cricsheet = "mlc_male"
+event = "Major League Cricket"
+format = "T20"
+status = "ongoing"
+
+[t20i]
+name = "Men's T20 Internationals"
+cricsheet = "t20s_male"
+event = ""  # one event name per series; picked by team_type instead
+team_type = "international"
+format = "T20"
+status = "ongoing"
+season_year = "calendar"

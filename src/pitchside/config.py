@@ -31,6 +31,12 @@ class Tournament:
     format: str
     status: str
     rule_eras: tuple[int, ...] = ()
+    # Cricsheet info.team_type to require ("international" for T20Is); empty accepts any.
+    team_type: str = ""
+    # How a season label maps to season_year: "first" = earliest year it was played in,
+    # "last" = latest (a split season that once started in January and later in December),
+    # "calendar" = each match's own year (T20Is: series labels overlap).
+    season_year: str = "first"
 
     @property
     def zip_url(self) -> str:

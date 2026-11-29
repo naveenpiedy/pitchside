@@ -29,6 +29,33 @@ def test_event_filter_and_format_filter(tmp_path, mini_match, test_tournament):
     assert r.added == 0
 
 
+def test_international_competition_filters_without_event(tmp_path, mini_match, test_tournament):
+    from dataclasses import replace
+    t20i = replace(test_tournament, event="", team_type="international")
+    con = connect(tmp_path / "t.duckdb")
+    info = mini_match["info"]
+    domestic = {**mini_match, "info": {**info, "team_type": "club"}}
+    women = {**mini_match, "info": {**info, "team_type": "international", "gender": "female"}}
+    intl = {**mini_match, "info": {**info, "team_type": "international", "event": {"name": "Some Tour"}}}
+    r = load_matches(con, t20i, [("2", domestic, "2.json"), ("3", women, "3.json"), ("4", intl, "4.json")],
+                     source="test", filter_event=True)
+    assert r.added == 1
+    assert con.execute("SELECT match_id FROM matches").fetchall() == [("4",)]
+
+
+@pytest.mark.parametrize("rule, years", [("first", [2025, 2025]), ("last", [2026, 2026]),
+                                         ("calendar", [2025, 2026])])
+def test_season_year_rules(tmp_path, mini_match, test_tournament, rule, years):
+    from dataclasses import replace
+    t = replace(test_tournament, season_year=rule)
+    con = connect(tmp_path / "t.duckdb")
+    a = {**mini_match, "info": {**mini_match["info"], "season": "2025/26", "dates": ["2025-12-30"]}}
+    b = {**mini_match, "info": {**mini_match["info"], "season": "2025/26", "dates": ["2026-01-20"]}}
+    load_matches(con, t, [("1", a, "1.json"), ("2", b, "2.json")], source="test")
+    got = [r[0] for r in con.execute("SELECT season_year FROM matches ORDER BY match_date").fetchall()]
+    assert got == years
+
+
 def test_scorecard_tables(tmp_path, mini_match, test_tournament):
     con = connect(tmp_path / "t.duckdb")
     load_matches(con, test_tournament, [("1", mini_match, "1.json")], source="test")
