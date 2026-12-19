@@ -18,7 +18,7 @@ dependencies = [
     "httpx>=0.29.0",
     "mcp>=2.3.0",
     "pyarrow>=26.0.1",
-    "typer>=0.29.3",
+    "typer>=0.29.4",
 ]
 
 [project.urls]
